@@ -9,21 +9,21 @@ import lombok.Data;
 public class User {
 
     @Id
-    @Column(name = "user_id", length = 20)
-    private String userId; // 例如: U001, U002
+    @Column(name = "user_id", length = 20, nullable = false, unique = true)
+    private String userId;
 
-    @Column(name = "full_name", nullable = false)
+    @Column(name = "full_name", length = 150, nullable = false)
     private String fullName;
 
-    @Column(name = "email", nullable = false, unique = true)
+    @Column(name = "email", length = 200, nullable = false, unique = true)
     private String email;
 
-    @Column(name = "password", nullable = false)
+    @Column(name = "password", length = 255, nullable = false)
     private String password;
 
-    @Column(name = "role", nullable = false)
-    private String role; // "System Administrator", "CDE", "CCM"
+    @Column(name = "role", length = 50, nullable = false)
+    private String role;
 
-    @Column(name = "account_status", nullable = false)
-    private String accountStatus; // "Active", "Inactive"
+    @Column(name = "account_status", length = 50, nullable = false)
+    private String accountStatus;
 }
