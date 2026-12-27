@@ -34,4 +34,29 @@ public class TradeDocumentController {
             return ResponseEntity.badRequest().body(Map.of("message", e.getMessage()));
         }
     }
+
+    @DeleteMapping
+    public ResponseEntity<?> deleteDocuments(
+            @PathVariable String shipmentId,
+            @RequestBody List<String> documentIds) {
+        try {
+            tradeDocumentService.deleteDocuments(shipmentId, documentIds);
+            return ResponseEntity.ok(Map.of("message", "Documents removed successfully."));
+        } catch (RuntimeException e) {
+            return ResponseEntity.badRequest().body(Map.of("message", e.getMessage()));
+        }
+    }
+
+    @PostMapping("/replace")
+    public ResponseEntity<?> replaceDocuments(
+            @PathVariable String shipmentId,
+            @RequestParam("documentIds") List<String> documentIds,
+            @RequestParam("files") List<MultipartFile> files) {
+        try {
+            List<TradeDocument> updated = tradeDocumentService.replaceDocuments(shipmentId, documentIds, files);
+            return ResponseEntity.ok(updated);
+        } catch (RuntimeException e) {
+            return ResponseEntity.badRequest().body(Map.of("message", e.getMessage()));
+        }
+    }
 }
