@@ -42,6 +42,7 @@ public class UserService {
     // ================= Admin Class Methods =================
 
     // + createUserAccount(user: User): User
+    // + createUserAccount(user: User): User
     public User createUserAccount(User user) {
         String email = user.getEmail() == null ? "" : user.getEmail().trim().toLowerCase();
 
@@ -55,8 +56,15 @@ public class UserService {
             throw new RuntimeException("Email already exists");
         }
 
+        // Generate next User ID if not provided
         if (user.getUserId() == null || user.getUserId().isBlank()) {
-            user.setUserId(generateNextUserId());
+            String nextId = userRepository.findTopByOrderByUserIdDesc()
+                    .map(lastUser -> {
+                        int num = Integer.parseInt(lastUser.getUserId().substring(1));
+                        return String.format("U%03d", num + 1);
+                    })
+                    .orElse("U001");
+            user.setUserId(nextId);
         }
 
         if (user.getAccountStatus() == null || user.getAccountStatus().isBlank()) {
@@ -64,8 +72,7 @@ public class UserService {
         }
 
         // Hash the password before saving to MySQL
-        String hashedPassword = passwordEncoder.encode(user.getPassword());
-        user.setPassword(hashedPassword);
+        user.setPassword(passwordEncoder.encode(user.getPassword()));
 
         return userRepository.save(user);
     }
@@ -88,7 +95,7 @@ public class UserService {
     }
 
     // + updateProfile(fullName: String, email: String): void
-    public User updateProfile(String userId, String fullName, String email) {
+    public User updateProfile(String userId, String email) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
@@ -127,17 +134,5 @@ public class UserService {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new RuntimeException("User not found"));
         return oldPassword != null && passwordEncoder.matches(oldPassword, user.getPassword());
-    }
-
-    // ================= Helper Method =================
-
-    private String generateNextUserId() {
-        return userRepository.findTopByOrderByUserIdDesc()
-            .map(lastUser -> {
-                String lastId = lastUser.getUserId(); // e.g. "U007"
-                int num = Integer.parseInt(lastId.substring(1));
-                return String.format("U%03d", num + 1); // returns "U008"
-            })
-            .orElse("U001");
     }
 }

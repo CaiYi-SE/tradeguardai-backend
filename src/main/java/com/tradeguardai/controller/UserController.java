@@ -44,7 +44,6 @@ public class UserController {
         try {
             User updated = userService.updateProfile(
                     userId,
-                    body.get("fullName"),
                     body.get("email")
             );
             return ResponseEntity.ok(updated);

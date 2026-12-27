@@ -17,11 +17,6 @@ public class ExtractedDataController {
         this.extractedDataService = extractedDataService;
     }
 
-    @GetMapping
-    public ResponseEntity<?> getExtracted(@PathVariable String documentId) {
-        return ResponseEntity.ok(extractedDataService.getExtractedFields(documentId));
-    }
-
     @PutMapping
     public ResponseEntity<?> saveExtracted(
             @PathVariable String shipmentId,
