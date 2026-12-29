@@ -47,8 +47,8 @@ public class UserService {
         String email = user.getEmail() == null ? "" : user.getEmail().trim().toLowerCase();
 
         // Only allow gmail.com, hotmail.com, or yahoo.com
-        if (!email.matches("^[^\\s@]+@(gmail|hotmail|yahoo)\\.com$")) {
-            throw new RuntimeException("Email must end with @gmail.com, @hotmail.com, or @yahoo.com");
+        if (!email.matches("^[^\\s@]+@(gmail|hotmail|yahoo|outlook)\\.com$")) {
+            throw new RuntimeException("Email must end with @gmail.com, @hotmail.com, @outlook.com or @yahoo.com");
         }
         user.setEmail(email);
 
@@ -100,8 +100,8 @@ public class UserService {
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
         String cleanEmail = email == null ? "" : email.trim().toLowerCase();
-        if (!cleanEmail.matches("^[^\\s@]+@(gmail|hotmail|yahoo)\\.com$")) {
-            throw new RuntimeException("Email must end with @gmail.com, @hotmail.com, or @yahoo.com");
+        if (!cleanEmail.matches("^[^\\s@]+@(gmail|hotmail|yahoo|outlook)\\.com$")) {
+            throw new RuntimeException("Email must end with @gmail.com, @hotmail.com, @outlook.com, or @yahoo.com");
         }
 
         if (!cleanEmail.equalsIgnoreCase(user.getEmail()) && userRepository.existsByEmail(cleanEmail)) {
