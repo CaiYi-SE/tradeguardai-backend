@@ -17,6 +17,17 @@ public class ExtractedDataController {
         this.extractedDataService = extractedDataService;
     }
 
+    @GetMapping
+    public ResponseEntity<?> getExtracted(@PathVariable String documentId) {
+        try {
+            return ResponseEntity.ok(extractedDataService.getExtractedFields(documentId));
+        } catch (Exception e) {
+            e.printStackTrace();
+            String msg = e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName();
+            return ResponseEntity.internalServerError().body(Map.of("message", msg));
+        }
+    }
+
     @PutMapping
     public ResponseEntity<?> saveExtracted(
             @PathVariable String shipmentId,
