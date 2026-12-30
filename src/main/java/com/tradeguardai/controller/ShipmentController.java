@@ -72,4 +72,20 @@ public class ShipmentController {
             @RequestParam(defaultValue = "K1") String type) {
         return ResponseEntity.ok(Map.of("nextId", shipmentService.getNextShipmentId(type)));
     }
+
+    @PutMapping("/{shipmentId}")
+    public ResponseEntity<?> updateShipment(
+            @PathVariable String shipmentId,
+            @RequestBody Map<String, String> body) {
+        try {
+            Shipment updated = shipmentService.updateShipment(
+                    shipmentId,
+                    body.get("shipmentReference"),
+                    body.get("shipmentDescription")
+            );
+            return ResponseEntity.ok(updated);
+        } catch (RuntimeException e) {
+            return ResponseEntity.badRequest().body(Map.of("message", e.getMessage()));
+        }
+    }
 }

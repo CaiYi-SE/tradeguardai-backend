@@ -35,6 +35,7 @@ public class TradeDocumentService {
 
     private final HttpClient httpClient = HttpClient.newHttpClient();
 
+    // Retrieve all documents associated with the specified shipment.
     public List<TradeDocument> getDocumentsByShipment(String shipmentId) {
         return tradeDocumentRepository.findByShipmentShipmentId(shipmentId);
     }
@@ -53,9 +54,10 @@ public class TradeDocumentService {
                 .max()
                 .orElse(0);
 
+        // Process and upload each selected file individually.
         for (MultipartFile file : files) {
             if (file.isEmpty()) continue;
-
+            // Generate a unique document ID and a safe storage filename.
             maxNumber++;
             String documentId = String.format("D%03d", maxNumber);
             String originalName = file.getOriginalFilename() != null ? file.getOriginalFilename() : "document";
@@ -64,8 +66,10 @@ public class TradeDocumentService {
                     ? originalName.substring(originalName.lastIndexOf(".") + 1).toUpperCase()
                     : "PDF";
 
+            // Upload the physical file to Supabase Storage.
             String publicUrl = uploadToSupabase(shipmentId, documentId + "_" + safeName, file);
 
+            // Create a metadata record for the uploaded file.
             TradeDocument doc = new TradeDocument();
             doc.setDocumentId(documentId);
             doc.setShipment(shipment);
@@ -76,6 +80,7 @@ public class TradeDocumentService {
             doc.setFileSize((int) file.getSize());
             doc.setUploadStatus("Uploaded");
 
+            // Save the document metadata in MySQL.
             savedDocs.add(tradeDocumentRepository.save(doc));
         }
         return savedDocs;
@@ -196,6 +201,7 @@ public class TradeDocumentService {
                     ? originalName.substring(originalName.lastIndexOf(".") + 1).toUpperCase()
                     : "PDF";
 
+            // Reuse the existing document ID when replacing a file.
             String newPublicUrl = uploadToSupabase(shipmentId, docId + "_" + safeName, newFile);
 
             // 3. Update existing MySQL record
